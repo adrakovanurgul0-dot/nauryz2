@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>22 Наурызға шақыру</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --cream:#fffdf6;
+      --soft-green:#edf8ef;
+      --mint:#dff2e3;
+      --rose:#f8dfe6;
+      --gold:#d6af54;
+      --gold-soft:#ecd08d;
+      --text:#3b312c;
+      --green:#6aa56e;
+      --green-dark:#4d7b51;
+    }
+
+    html, body { height: 100%; }
+    body{
+      font-family: "Montserrat", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(255, 233, 214, 0.65), transparent 60%),
+        radial-gradient(900px 600px at 85% 15%, rgba(223, 242, 227, 0.8), transparent 55%),
+        radial-gradient(1000px 700px at 50% 100%, rgba(248, 223, 230, 0.45), transparent 60%),
+        linear-gradient(180deg, #fffef9, #fffdf6 45%, #f9fff7);
+      overflow-x: hidden;
+    }
+
+    .script{
+      font-family: "Great Vibes", cursive;
+    }
+
+    #springCanvas, #burstCanvas{
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #springCanvas{ z-index: 0; }
+    #burstCanvas{ z-index: 45; }
+
+    #introOverlay{
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background:
+        radial-gradient(900px 500px at 50% 15%, rgba(255,247,230,.96), rgba(255,255,255,.96)),
+        linear-gradient(180deg, rgba(255,253,246,.98), rgba(250,255,249,.98));
+      transition: transform 900ms cubic-bezier(.2,.9,.2,1), opacity 500ms ease;
+      backdrop-filter: blur(8px);
+    }
+    #introOverlay.open{
+      transform: translateY(-110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sun-badge{
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #fff3be, #f4cb69 58%, #dfac43 100%);
+      box-shadow: 0 0 0 10px rgba(244,203,105,.12), 0 0 50px rgba(244,203,105,.28);
+      animation: pulseSun 2s infinite ease-in-out;
+    }
+    .sun-badge::before{
+      content:"";
+      position:absolute;
+      inset:-18px;
+      border-radius:999px;
+      border:2px dashed rgba(214,175,84,.38);
+      animation: spin 14s linear infinite;
+    }
+    @keyframes spin{
+      from{ transform: rotate(0deg); }
+      to{ transform: rotate(360deg); }
+    }
+    @keyframes pulseSun{
+      0%,100%{ transform: scale(1); }
+      50%{ transform: scale(1.08); }
+    }
+
+    .glass{
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(214,175,84,.18);
+      box-shadow: 0 20px 55px rgba(34,25,12,.08), inset 0 1px 0 rgba(255,255,255,.6);
+    }
+
+    .gold-ring{
+      background: linear-gradient(135deg, rgba(236,208,141,.95), rgba(214,175,84,.95));
+      padding: 1px;
+      border-radius: 28px;
+    }
+
+    .ornament-line{
+      width: 120px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(214,175,84,.9), transparent);
+      margin: 0 auto;
+      position: relative;
+    }
+    .ornament-line::before,
+    .ornament-line::after{
+      content: "❋";
+      position: absolute;
+      top: -13px;
+      color: rgba(214,175,84,.9);
+      font-size: 14px;
+    }
+    .ornament-line::before{ left: -2px; }
+    .ornament-line::after{ right: -2px; }
+
+    .scratch-wrap{
+      position: relative;
+      width: min(540px, 92vw);
+      height: 230px;
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    #scratchCanvas{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      cursor:pointer;
+      touch-action:none;
+    }
+
+    .scratch-hint{
+      position:absolute;
+      left:18px;
+      top:14px;
+      z-index:3;
+      font-size:12px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color: rgba(59,49,44,.62);
+      user-select:none;
+    }
+
+    .shine{
+      position:absolute;
+      inset:-60px;
+      background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,.4) 50%, transparent 60%);
+      transform: translateX(-45%) rotate(10deg);
+      animation: shine 4s infinite;
+      z-index:2;
+      pointer-events:none;
+    }
+    @keyframes shine{
+      0% { transform: translateX(-60%) rotate(10deg); opacity:0; }
+      30%{ opacity:.45; }
+      60%{ transform: translateX(65%) rotate(10deg); opacity:0; }
+      100%{ transform: translateX(65%) rotate(10deg); opacity:0; }
+    }
+
+    .btn-nauryz{
+      background: linear-gradient(135deg, rgba(106,165,110,.95), rgba(214,175,84,.95));
+      box-shadow: 0 14px 32px rgba(106,165,110,.18);
+    }
+    .btn-nauryz:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 18px 36px rgba(106,165,110,.24);
+    }
+
+    .soft-badge{
+      background: rgba(255,255,255,.7);
+      border: 1px solid rgba(214,175,84,.18);
+      box-shadow: 0 8px 20px rgba(0,0,0,.04);
+    }
+
+    .kazakh-pattern{
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .06;
+      background-image:
+        radial-gradient(circle at 20px 20px, rgba(214,175,84,.9) 2px, transparent 2px),
+        radial-gradient(circle at 60px 60px, rgba(106,165,110,.8) 2px, transparent 2px);
+      background-size: 80px 80px;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.45));
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      #introOverlay{ transition:none; }
+      .sun-badge, .sun-badge::before, .shine{ animation:none; }
+    }
+  </style>
+</head>
+<body class="relative min-h-screen">
+
+  <canvas id="springCanvas" aria-hidden="true"></canvas>
+  <canvas id="burstCanvas" aria-hidden="true"></canvas>
+
+  <div id="introOverlay">
+    <div class="absolute inset-0 opacity-70">
+      <div class="absolute -top-20 -left-20 w-72 h-72 rounded-full blur-3xl bg-[rgba(244,203,105,.18)]"></div>
+      <div class="absolute -bottom-20 -right-20 w-80 h-80 rounded-full blur-3xl bg-[rgba(106,165,110,.16)]"></div>
+    </div>
+
+    <div class="relative z-10 px-6 text-center">
+      <div class="mx-auto mb-6 grid place-items-center">
+        <div class="sun-badge flex items-center justify-center text-white text-3xl">☀</div>
+      </div>
+
+      <h1 class="script text-5xl sm:text-6xl text-[var(--green-dark)]">Наурыз мерекесі</h1>
+      <p class="mt-3 text-sm sm:text-base text-[#6b5b4d] max-w-md mx-auto leading-relaxed">
+        Көктем мен жаңару мейрамына арналған арнайы шақыру
+      </p>
+
+      <button id="openBtn"
+        class="mt-8 inline-flex items-center gap-3 rounded-full px-7 py-3 bg-white/80 border border-[rgba(214,175,84,.25)] shadow-lg hover:shadow-xl transition active:scale-[0.98]">
+        <span class="text-sm sm:text-base font-semibold tracking-wide text-[var(--text)]">Ашу үшін басыңыз</span>
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full text-white"
+          style="background: linear-gradient(135deg, rgba(106,165,110,.95), rgba(214,175,84,.95));">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 18l6-6-6-6" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <p class="mt-6 text-xs text-[#857160] opacity-80">
+        *Шақырту көктем лебімен ашылады
+      </p>
+    </div>
+  </div>
+
+  <main class="relative z-10 px-4 py-12 sm:py-16">
+    <div class="mx-auto max-w-3xl">
+      <div class="gold-ring">
+        <section class="glass rounded-[28px] px-6 py-10 sm:px-10 sm:py-12 relative overflow-hidden">
+          <div class="kazakh-pattern"></div>
+
+          <div class="absolute inset-0 pointer-events-none opacity-60"
+               style="background:
+               radial-gradient(900px 500px at 10% 0%, rgba(244,203,105,.12), transparent 55%),
+               radial-gradient(700px 450px at 100% 20%, rgba(106,165,110,.12), transparent 55%),
+               radial-gradient(800px 500px at 50% 100%, rgba(248,223,230,.16), transparent 60%);">
+          </div>
+
+          <header class="relative text-center">
+            <p class="script text-5xl sm:text-6xl text-[var(--green-dark)] leading-tight">
+              Қош келдіңіз!
+            </p>
+
+            <div class="mt-4 ornament-line"></div>
+
+            <h2 class="mt-5 text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text)]">
+              «Ұлыстың ұлы күні»
+            </h2>
+
+            <p class="mt-3 text-sm sm:text-base text-[#6f5d50] max-w-2xl mx-auto leading-relaxed">
+              Наурыз мейрамының шуақты сәтін бірге қарсы алуға шақырамыз
+            </p>
+
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 text-sm sm:text-base text-[#5d4e42]">
+              <div class="soft-badge inline-flex items-center gap-2 rounded-full px-4 py-2">
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white">📅</span>
+                <span><b>19.03.2026</b></span>
+              </div>
+
+              <div class="soft-badge inline-flex items-center gap-2 rounded-full px-4 py-2">
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white">📍</span>
+                <span><b>340/2</b></span>
+              </div>
+            </div>
+          </header>
+
+          <div class="relative mt-10 sm:mt-12 flex flex-col items-center">
+            <p class="text-sm text-[#6b5b4d] mb-4 text-center">
+              Төмендегі картаны <b>сүртіңіз</b> — мерекелік лебіз ашылады 🌿
+            </p>
+
+            <div class="scratch-wrap gold-ring">
+              <div class="relative h-full w-full rounded-[22px] overflow-hidden bg-white/80">
+                <div class="shine"></div>
+                <div class="scratch-hint">SCRATCH • Сүртіңіз</div>
+
+                <div class="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+                  <div class="script text-4xl sm:text-5xl text-[var(--green-dark)] leading-tight">
+                    Береке дарыған,
+                  </div>
+                  <div class="script text-4xl sm:text-5xl text-[var(--green-dark)] leading-tight -mt-1">
+                    көктем көңілді жан
+                  </div>
+                  <p class="mt-3 text-sm sm:text-base text-[#5f5147]">
+                    Ұлыс оң болсын, ақ мол болсын! 🌸
+                  </p>
+                </div>
+
+                <canvas id="scratchCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="mt-4 text-xs text-[#7b6a5c] opacity-80 text-center">
+              *Тышқанмен немесе саусағыңызбен сүртіңіз
+            </div>
+          </div>
+
+          <div class="relative mt-10 sm:mt-12 flex justify-center">
+            <button
+              class="btn-nauryz inline-flex items-center gap-3 rounded-full px-7 py-3 text-white font-semibold transition transform">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 border border-white/20">
+                ✨
+              </span>
+              Көктем мерекесіне қош келдіңіз!
+            </button>
+          </div>
+
+          <footer class="relative mt-8 text-center text-xs text-[#7b6a5c] opacity-80">
+            Ізгі тілекпен — ұйымдастырушылар алқасы
+          </footer>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const intro = document.getElementById('introOverlay');
+    const openBtn = document.getElementById('openBtn');
+    const burstCanvas = document.getElementById('burstCanvas');
+    const bCtx = burstCanvas.getContext('2d', { alpha: true });
+
+    function resizeCanvas(c){
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      c.width = Math.floor(innerWidth * dpr);
+      c.height = Math.floor(innerHeight * dpr);
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return ctx;
+    }
+
+    function fitBurst(){
+      resizeCanvas(burstCanvas);
+    }
+    window.addEventListener('resize', fitBurst);
+    fitBurst();
+
+    function launchSpringBurst(durationMs = 1500){
+      const pieces = [];
+      const count = 160;
+      const colors = ["#f4cb69", "#6aa56e", "#f4d9df", "#fff2c8", "#dff2e3", "#ffffff"];
+
+      for(let i = 0; i < count; i++){
+        const size = 5 + Math.random() * 7;
+        pieces.push({
+          x: innerWidth * (0.15 + Math.random()*0.7),
+          y: innerHeight * 0.34 + Math.random()*36,
+          vx: (Math.random() - 0.5) * 480,
+          vy: -(430 + Math.random()*520),
+          r: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 8,
+          w: size,
+          h: size * (0.7 + Math.random()*1.2),
+          color: colors[(Math.random()*colors.length)|0],
+          shape: Math.random() < 0.35 ? "circle" : "petal"
+        });
+      }
+
+      const gravity = 860;
+      const drag = 0.985;
+      let start = null;
+
+      function drawPetal(p){
+        bCtx.save();
+        bCtx.translate(p.x, p.y);
+        bCtx.rotate(p.r);
+        bCtx.fillStyle = p.color;
+        bCtx.beginPath();
+        bCtx.moveTo(0, -p.h/2);
+        bCtx.bezierCurveTo(p.w/2, -p.h/2, p.w/2, p.h/2, 0, p.h/2);
+        bCtx.bezierCurveTo(-p.w/2, p.h/2, -p.w/2, -p.h/2, 0, -p.h/2);
+        bCtx.fill();
+        bCtx.restore();
+      }
+
+      function frame(ts){
+        if(!start) start = ts;
+        bCtx.clearRect(0,0,innerWidth,innerHeight);
+
+        for(const p of pieces){
+          p.vy += gravity * (1/60);
+          p.vx *= drag;
+          p.vy *= drag;
+          p.x += p.vx * (1/60);
+          p.y += p.vy * (1/60);
+          p.r += p.vr * (1/60);
+
+          if(p.shape === "circle"){
+            bCtx.beginPath();
+            bCtx.fillStyle = p.color;
+            bCtx.arc(p.x, p.y, p.w * 0.45, 0, Math.PI*2);
+            bCtx.fill();
+          } else {
+            drawPetal(p);
+          }
+        }
+
+        if((ts - start) < durationMs + 450){
+          requestAnimationFrame(frame);
+        } else {
+          bCtx.clearRect(0,0,innerWidth,innerHeight);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    openBtn.addEventListener('click', () => {
+      intro.classList.add('open');
+      launchSpringBurst();
+    });
+
+    /* Spring leaves / petals background */
+    const springCanvas = document.getElementById('springCanvas');
+    const sCtxBg = springCanvas.getContext('2d', { alpha: true });
+
+    function fitSpring(){
+      resizeCanvas(springCanvas);
+    }
+    window.addEventListener('resize', fitSpring);
+    fitSpring();
+
+    const items = [];
+    const COUNT = 28;
+
+    function rnd(min, max){ return min + Math.random() * (max - min); }
+
+    function makeItem(){
+      const types = ["leaf", "flower", "petal"];
+      const type = types[(Math.random() * types.length) | 0];
+      return {
+        type,
+        x: rnd(0, innerWidth),
+        y: rnd(-innerHeight, 0),
+        size: rnd(8, 18),
+        vy: rnd(18, 42),
+        vx: rnd(-10, 10),
+        phase: rnd(0, Math.PI * 2),
+        wob: rnd(0.8, 2.2),
+        rot: rnd(0, Math.PI*2),
+        vr: rnd(-0.7, 0.7),
+        alpha: rnd(0.45, 0.85)
+      };
+    }
+
+    for(let i=0;i<COUNT;i++) items.push(makeItem());
+
+    function drawLeaf(ctx, p){
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.alpha;
+      const g = ctx.createLinearGradient(-p.size, -p.size, p.size, p.size);
+      g.addColorStop(0, "rgba(172,220,176,.95)");
+      g.addColorStop(1, "rgba(93,155,98,.85)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, -p.size);
+      ctx.bezierCurveTo(p.size*0.7, -p.size*0.7, p.size*0.7, p.size*0.8, 0, p.size);
+      ctx.bezierCurveTo(-p.size*0.7, p.size*0.8, -p.size*0.7, -p.size*0.7, 0, -p.size);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, -p.size*0.75);
+      ctx.lineTo(0, p.size*0.75);
+      ctx.stroke();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    function drawPetalBg(ctx, p){
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.alpha;
+      const g = ctx.createRadialGradient(0,0,1,0,0,p.size);
+      g.addColorStop(0, "rgba(255,241,246,.98)");
+      g.addColorStop(1, "rgba(242,203,214,.78)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, -p.size);
+      ctx.bezierCurveTo(p.size*0.9, -p.size*0.8, p.size*0.9, p.size*0.9, 0, p.size);
+      ctx.bezierCurveTo(-p.size*0.9, p.size*0.9, -p.size*0.9, -p.size*0.8, 0, -p.size);
+      ctx.fill();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    function drawFlower(ctx, p){
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.alpha;
+      for(let i=0;i<5;i++){
+        ctx.save();
+        ctx.rotate((Math.PI * 2 / 5) * i);
+        ctx.fillStyle = "rgba(255,232,238,.9)";
+        ctx.beginPath();
+        ctx.ellipse(0, -p.size*0.55, p.size*0.38, p.size*0.7, 0, 0, Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(244,203,105,.95)";
+      ctx.arc(0,0,p.size*0.22,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    let lastTs = null;
+    function animateSpring(ts){
+      if(!lastTs) lastTs = ts;
+      const dt = Math.min(0.032, (ts - lastTs)/1000);
+      lastTs = ts;
+
+      sCtxBg.clearRect(0,0,innerWidth,innerHeight);
+
+      for(const p of items){
+        p.phase += dt * p.wob;
+        p.x += (p.vx + Math.sin(p.phase) * 18) * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+
+        if(p.y > innerHeight + 50 || p.x < -60 || p.x > innerWidth + 60){
+          Object.assign(p, makeItem(), { y: -rnd(20, 240) });
+        }
+
+        if(p.type === "leaf") drawLeaf(sCtxBg, p);
+        else if(p.type === "flower") drawFlower(sCtxBg, p);
+        else drawPetalBg(sCtxBg, p);
+      }
+
+      requestAnimationFrame(animateSpring);
+    }
+    requestAnimationFrame(animateSpring);
+
+    /* Scratch card */
+    const scratchCanvas = document.getElementById('scratchCanvas');
+    const scratchCtx = scratchCanvas.getContext('2d');
+    const wrap = scratchCanvas.parentElement;
+
+    function fitScratch(){
+      const rect = wrap.getBoundingClientRect();
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      scratchCanvas.width = Math.floor(rect.width * dpr);
+      scratchCanvas.height = Math.floor(rect.height * dpr);
+      scratchCanvas.style.width = rect.width + "px";
+      scratchCanvas.style.height = rect.height + "px";
+      scratchCtx.setTransform(dpr,0,0,dpr,0,0);
+      drawScratchCover(rect.width, rect.height);
+    }
+
+    function drawScratchCover(w,h){
+      const g = scratchCtx.createLinearGradient(0,0,w,h);
+      g.addColorStop(0, "rgba(255,248,225,.98)");
+      g.addColorStop(0.45, "rgba(255,255,255,.96)");
+      g.addColorStop(1, "rgba(220,240,223,.82)");
+      scratchCtx.globalCompositeOperation = "source-over";
+      scratchCtx.clearRect(0,0,w,h);
+      scratchCtx.fillStyle = g;
+      scratchCtx.fillRect(0,0,w,h);
+
+      scratchCtx.globalAlpha = 0.18;
+      for(let i=0;i<95;i++){
+        scratchCtx.beginPath();
+        const x = Math.random()*w;
+        const y = Math.random()*h;
+        const r = 1 + Math.random()*2.2;
+        scratchCtx.fillStyle = Math.random() > 0.5 ? "rgba(214,175,84,.7)" : "rgba(106,165,110,.65)";
+        scratchCtx.arc(x,y,r,0,Math.PI*2);
+        scratchCtx.fill();
+      }
+      scratchCtx.globalAlpha = 1;
+
+      scratchCtx.fillStyle = "rgba(59,49,44,.58)";
+      scratchCtx.font = "600 18px Montserrat";
+      scratchCtx.textAlign = "center";
+      scratchCtx.fillText("СҮРТІҢІЗ / SCRATCH", w/2, h/2 + 8);
+
+      scratchCtx.strokeStyle = "rgba(214,175,84,.32)";
+      scratchCtx.lineWidth = 2;
+      scratchCtx.strokeRect(12, 12, w - 24, h - 24);
+    }
+
+    fitScratch();
+    window.addEventListener('resize', fitScratch);
+
+    let isDown = false;
+    let cleared = false;
+
+    function getPos(e){
+      const rect = scratchCanvas.getBoundingClientRect();
+      const t = e.touches && e.touches[0] ? e.touches[0] : e;
+      return {
+        x: t.clientX - rect.left,
+        y: t.clientY - rect.top
+      };
+    }
+
+    function scratchAt(x,y){
+      const radius = 22;
+      scratchCtx.globalCompositeOperation = "destination-out";
+      scratchCtx.beginPath();
+      scratchCtx.arc(x, y, radius, 0, Math.PI*2);
+      scratchCtx.fill();
+      scratchCtx.globalCompositeOperation = "source-over";
+    }
+
+    function estimateCleared(){
+      const w = scratchCanvas.width;
+      const h = scratchCanvas.height;
+      const sampleW = 160, sampleH = 70;
+      const sx = Math.floor((w - sampleW)/2);
+      const sy = Math.floor((h - sampleH)/2);
+      const img = scratchCtx.getImageData(sx, sy, sampleW, sampleH).data;
+      let transparent = 0;
+      const total = sampleW * sampleH;
+      for(let i=3;i<img.length;i+=4){
+        if(img[i] < 40) transparent++;
+      }
+      return transparent / total;
+    }
+
+    function maybeAutoReveal(){
+      if(cleared) return;
+      const ratio = estimateCleared();
+      if(ratio > 0.48){
+        cleared = true;
+        const rect = wrap.getBoundingClientRect();
+        const w = rect.width, h = rect.height;
+        const start = performance.now();
+
+        function sweep(ts){
+          const t = (ts - start)/650;
+          scratchCtx.clearRect(0,0,w,h);
+          scratchCtx.save();
+          scratchCtx.globalAlpha = Math.max(0, 1 - t);
+          drawScratchCover(w,h);
+          scratchCtx.restore();
+          if(t < 1) requestAnimationFrame(sweep);
+          else scratchCtx.clearRect(0,0,w,h);
+        }
+        requestAnimationFrame(sweep);
+      }
+    }
+
+    scratchCanvas.addEventListener('pointerdown', (e)=>{
+      isDown = true;
+      scratchCanvas.setPointerCapture(e.pointerId);
+      const p = getPos(e);
+      scratchAt(p.x, p.y);
+    });
+
+    scratchCanvas.addEventListener('pointermove', (e)=>{
+      if(!isDown) return;
+      const p = getPos(e);
+      scratchAt(p.x, p.y);
+      maybeAutoReveal();
+    });
+
+    scratchCanvas.addEventListener('pointerup', ()=>{
+      isDown = false;
+      maybeAutoReveal();
+    });
+
+    scratchCanvas.addEventListener('pointercancel', ()=>{
+      isDown = false;
+    });
+
+    scratchCanvas.addEventListener('touchstart', (e)=>{ e.preventDefault(); }, {passive:false});
+    scratchCanvas.addEventListener('touchmove', (e)=>{ e.preventDefault(); }, {passive:false});
+  </script>
+</body>
+</html>
